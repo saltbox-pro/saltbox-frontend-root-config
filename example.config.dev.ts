@@ -19,6 +19,14 @@ export const saltboxMainConfig = {
       },
     },
     {
+      service_name: "gateway",
+      url: "http://localhost:4203",
+      env: {
+        api_base_path: "https://localhost",
+        ws_server_url: null,
+      },
+    },
+    {
       service_name: "scheduler",
       url: "http://localhost:4204",
       env: {
@@ -36,19 +44,19 @@ export const saltboxMainConfig = {
       },
     },
     {
-      service_name: "gateway",
-      url: "http://localhost:4203",
-      env: {
-        api_base_path: "https://localhost",
-        ws_server_url: null,
-      },
-    },
-    {
       service_name: "migration",
       url: "http://localhost:4207",
       env: {
         api_base_path: "https://192.168.1.222/api/migration",
         ws_server_url: "wss://192.168.1.222/api/migration",
+      },
+    },
+    {
+      service_name: "audit",
+      url: "http://localhost:4208",
+      env: {
+        api_base_path: "https://localhost/api/audit",
+        ws_server_url: null,
       },
     },
     {
@@ -60,10 +68,10 @@ export const saltboxMainConfig = {
       },
     },
     {
-      service_name: "audit",
-      url: "http://localhost:4208",
+      service_name: "remote-desktop",
+      url: "http://localhost:4210",
       env: {
-        api_base_path: "https://localhost/api/audit",
+        api_base_path: "https://localhost/api/remote-desktop",
         ws_server_url: null,
       },
     },
