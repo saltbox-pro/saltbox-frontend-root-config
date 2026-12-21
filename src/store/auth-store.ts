@@ -1,6 +1,10 @@
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
-import type { User, UserManagerSettings } from "oidc-client-ts";
-import { UserManager, WebStorageStateStore } from "oidc-client-ts";
+import {
+  type User,
+  UserManager,
+  type UserManagerSettings,
+  WebStorageStateStore,
+} from "oidc-client-ts";
 
 import { localeStore } from "./locale-store";
 

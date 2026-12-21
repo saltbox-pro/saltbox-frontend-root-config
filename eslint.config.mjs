@@ -3,11 +3,32 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier/flat";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import { importX } from "eslint-plugin-import-x";
+import prettierPlugin from "eslint-plugin-prettier";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
   globalIgnores(["dist/**", "coverage/**"]),
+
+  {
+    files: ["*.{js,cjs,mjs}"],
+    extends: [js.configs.recommended],
+    plugins: {
+      prettier: prettierPlugin,
+    },
+    languageOptions: {
+      globals: globals.node,
+    },
+    rules: {
+      "prettier/prettier": "error",
+    },
+  },
+  {
+    files: ["*.{js,cjs}"],
+    languageOptions: {
+      sourceType: "commonjs",
+    },
+  },
 
   {
     files: ["src/**/*.ts"],
@@ -18,6 +39,9 @@ export default defineConfig([
       importX.flatConfigs.recommended,
       importX.flatConfigs.typescript,
     ],
+    plugins: {
+      prettier: prettierPlugin,
+    },
     languageOptions: {
       globals: globals.browser,
       parserOptions: {
@@ -30,7 +54,13 @@ export default defineConfig([
     },
     rules: {
       "no-console": ["error", { allow: ["warn", "error", "info"] }],
+      "no-extra-bind": "error",
+      "no-self-compare": "error",
+      "no-duplicate-imports": "error",
+      "no-with": "error",
       eqeqeq: ["error", "smart"],
+
+      "prettier/prettier": "error",
 
       "@typescript-eslint/consistent-type-definitions": "off",
       "@typescript-eslint/consistent-type-imports": "error",
