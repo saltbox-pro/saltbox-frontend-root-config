@@ -1,5 +1,6 @@
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
-import { User, UserManager, UserManagerSettings, WebStorageStateStore } from "oidc-client-ts";
+import type { User, UserManagerSettings } from "oidc-client-ts";
+import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 
 import { localeStore } from "./locale-store";
 
@@ -11,7 +12,7 @@ export class AuthStore {
   @observable error: Error | undefined;
   @observable userConfig: UserManagerSettings | undefined;
   @observable private userPromise: Promise<User> | undefined;
-  @observable isSignOut: boolean = false;
+  @observable isSignOut = false;
   @observable private _userManager: UserManager | undefined;
 
   @computed get mergedConfig(): UserManagerSettings | undefined {
@@ -100,10 +101,11 @@ export class AuthStore {
   }
 
   @action handleSigninRedirectCallback() {
-    if (!this.userManager || this.userPromise) return;
+    const userManager = this.userManager;
+    if (!userManager || this.userPromise) return;
     this.isLoading = true;
     return new Promise((resolve, reject) => {
-      this.userPromise = (this.userManager as UserManager).signinRedirectCallback();
+      this.userPromise = userManager.signinRedirectCallback();
       this.userPromise
         .then((user) => {
           runInAction(() => {
@@ -112,11 +114,12 @@ export class AuthStore {
             resolve(user);
           });
         })
-        .catch((error) => {
+        .catch((error: unknown) => {
+          const signinError = error as Error;
           runInAction(() => {
-            this.error = error as Error;
+            this.error = signinError;
             this.user = undefined;
-            reject(error);
+            reject(signinError);
           });
         })
         .finally(() => {

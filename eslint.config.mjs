@@ -1,66 +1,72 @@
-import _import from "eslint-plugin-import";
-import { fixupPluginRules } from "@eslint/compat";
-import typescriptParser from "@typescript-eslint/parser";
-import typescriptPlugin from "@typescript-eslint/eslint-plugin";
-import prettierPlugin from "eslint-plugin-prettier";
-import prettierConfig from "eslint-config-prettier/flat";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
-import { FlatCompat } from "@eslint/eslintrc";
+import { defineConfig, globalIgnores } from "eslint/config";
+import prettier from "eslint-config-prettier/flat";
+import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
+import { importX } from "eslint-plugin-import-x";
+import globals from "globals";
+import tseslint from "typescript-eslint";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
+export default defineConfig([
+  globalIgnores(["dist/**", "coverage/**"]),
 
-export default [
-  ...compat.extends("ts-important-stuff"),
-  prettierConfig,
   {
-    files: ["**/*.{js,jsx,ts,tsx}"],
-    plugins: {
-      import: fixupPluginRules(_import),
-      "@typescript-eslint": typescriptPlugin,
-      prettier: prettierPlugin,
-    },
-
+    files: ["src/**/*.ts"],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.strictTypeChecked,
+      tseslint.configs.stylisticTypeChecked,
+      importX.flatConfigs.recommended,
+      importX.flatConfigs.typescript,
+    ],
     languageOptions: {
-      parser: typescriptParser,
+      globals: globals.browser,
       parserOptions: {
-        ecmaVersion: "latest",
-        sourceType: "module",
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
       },
     },
-
     settings: {
-      "import/resolver": {
-        typescript: {
-          alwaysTryTypes: true,
-        },
-      },
+      "import-x/resolver-next": [createTypeScriptImportResolver()],
     },
-
     rules: {
-      "import/order": [
+      "no-console": ["error", { allow: ["warn", "error", "info"] }],
+      eqeqeq: ["error", "smart"],
+
+      "@typescript-eslint/consistent-type-definitions": "off",
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
+
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+      // Числа в шаблонах безопасны: `row-${index}`; any и undefined по-прежнему ловятся
+      "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+
+      // TypeScript уже проверяет резолв и экспорты модулей
+      "import-x/default": "off",
+      "import-x/named": "off",
+      "import-x/namespace": "off",
+      "import-x/no-unresolved": "off",
+      "import-x/no-cycle": "error",
+
+      "import-x/order": [
         "warn",
         {
           groups: ["builtin", "external", "internal", "parent", "sibling", "index"],
           "newlines-between": "always",
-
           alphabetize: {
             order: "asc",
             caseInsensitive: true,
           },
         },
       ],
-
-      "@typescript-eslint/no-explicit-any": "warn",
-
-      "prettier/prettier": "error",
     },
   },
-];
+
+  prettier,
+]);

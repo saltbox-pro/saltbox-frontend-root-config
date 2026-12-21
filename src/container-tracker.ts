@@ -4,6 +4,12 @@ export interface ContainerState {
   isMounted: boolean;
 }
 
+interface ContainerReadyDetail {
+  containerId: string;
+  action: string;
+  container: Element;
+}
+
 export interface ContainerTracker {
   waitForContainer: (containerId: string) => Promise<Element>;
   getContainerState: (containerId: string) => ContainerState;
@@ -15,10 +21,10 @@ class ContainerTrackerImpl implements ContainerTracker {
   private subscribers = new Map<string, Set<(state: ContainerState) => void>>();
   private waiters = new Map<
     string,
-    Array<{
+    {
       resolve: (element: Element) => void;
       reject: (error: Error) => void;
-    }>
+    }[]
   >();
 
   constructor() {
@@ -26,7 +32,7 @@ class ContainerTrackerImpl implements ContainerTracker {
   }
 
   private setupEventListeners() {
-    window.addEventListener("app-container-ready", ((event: CustomEvent) => {
+    window.addEventListener("app-container-ready", ((event: CustomEvent<ContainerReadyDetail>) => {
       const { containerId, action, container } = event.detail;
 
       if (action === "mount") {
@@ -49,7 +55,9 @@ class ContainerTrackerImpl implements ContainerTracker {
     // Уведомляем всех ожидающих
     const waiters = this.waiters.get(containerId);
     if (waiters) {
-      waiters.forEach(({ resolve }) => resolve(container));
+      waiters.forEach(({ resolve }) => {
+        resolve(container);
+      });
       this.waiters.delete(containerId);
     }
 
@@ -96,16 +104,15 @@ class ContainerTrackerImpl implements ContainerTracker {
       }
 
       // Добавляем в очередь ожидания
-      if (!this.waiters.has(containerId)) {
-        this.waiters.set(containerId, []);
-      }
-      this.waiters.get(containerId)!.push({ resolve, reject });
+      const waiters = this.waiters.get(containerId) ?? [];
+      waiters.push({ resolve, reject });
+      this.waiters.set(containerId, waiters);
     });
   }
 
   getContainerState(containerId: string): ContainerState {
     return (
-      this.containers.get(containerId) || {
+      this.containers.get(containerId) ?? {
         element: null,
         isReady: false,
         isMounted: false,
@@ -114,11 +121,9 @@ class ContainerTrackerImpl implements ContainerTracker {
   }
 
   subscribe(containerId: string, callback: (state: ContainerState) => void): () => void {
-    if (!this.subscribers.has(containerId)) {
-      this.subscribers.set(containerId, new Set());
-    }
-
-    this.subscribers.get(containerId)!.add(callback);
+    const containerSubscribers = this.subscribers.get(containerId) ?? new Set();
+    containerSubscribers.add(callback);
+    this.subscribers.set(containerId, containerSubscribers);
 
     // Сразу вызываем callback с текущим состоянием
     const currentState = this.getContainerState(containerId);

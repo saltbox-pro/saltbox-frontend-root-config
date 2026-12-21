@@ -1,3 +1,8 @@
+import type {
+  HostMenuItem,
+  MenuLayoutPort,
+  MenuLayoutStatus,
+} from "@saltbox/saltbox-frontend-common";
 import { makeAutoObservable, observable } from "mobx";
 
 import {
@@ -16,17 +21,9 @@ export type MenuLayoutPersister = (layout: MenuLayout | undefined) => Promise<vo
 
 export type MenuLayoutLoader = () => void;
 
-export type MenuLayoutStatus = "pending" | "retrying" | "loaded" | "failed" | "unavailable";
-
-export interface MenuItem {
+export interface MenuItem extends HostMenuItem {
   priority: number;
-  key: string;
-  label: string | Record<string, string>;
-  path?: string;
-  href?: string;
-  additionalActivePaths?: string[];
   children?: MenuItem[];
-  icon?: string;
 }
 
 export class MenuStore {
@@ -185,16 +182,19 @@ export class MenuStore {
   }
 }
 
-export type MenuLayoutPort = Pick<
-  MenuStore,
-  "setLayoutPersister" | "setLayoutLoader" | "applyStoredLayout" | "failLayoutLoad"
->;
-
 export const createMenuLayoutPort = (store: MenuStore): MenuLayoutPort => ({
-  setLayoutPersister: (persister) => store.setLayoutPersister(persister),
-  applyStoredLayout: (layout) => store.applyStoredLayout(layout),
-  setLayoutLoader: (loader) => store.setLayoutLoader(loader),
-  failLayoutLoad: () => store.failLayoutLoad(),
+  setLayoutPersister: (persister) => {
+    store.setLayoutPersister(persister);
+  },
+  applyStoredLayout: (layout) => {
+    store.applyStoredLayout(layout);
+  },
+  setLayoutLoader: (loader) => {
+    store.setLayoutLoader(loader);
+  },
+  failLayoutLoad: () => {
+    store.failLayoutLoad();
+  },
 });
 
 export const menuStore = new MenuStore();
